@@ -95,6 +95,23 @@ router.post(
   }
 );
 
+// GET /api/v1/appointments (Doctor: view all appointments)
+router.get('/', authGuard, authorize('doctor'), async (req, res, next) => {
+  try {
+    const appointments = await Appointment.find()
+      .sort({ date: -1, createdAt: -1 })
+      .populate('patientId', 'name phone email')
+      .populate('doctorId', 'name specialization');
+
+    return res.status(200).json({
+      success: true,
+      appointments,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 // GET /api/v1/appointments/my (Patient)
 router.get('/my', authGuard, authorize('patient'), async (req, res, next) => {
   try {
