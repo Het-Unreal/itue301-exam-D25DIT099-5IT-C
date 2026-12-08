@@ -46,3 +46,21 @@ npm run dev
 This API reaches **Level 2** of the Richardson Maturity Model.  
 It exposes resource-oriented URIs (`/api/v1/doctors`, `/api/v1/appointments`) and uses proper HTTP verbs (`GET`, `POST`, `PATCH`) with semantic HTTP status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `500`), without HATEOAS hypermedia links (Level 3).
 
+---
+
+## Task 5: Caching, Event-Driven Processing & Scaling Analysis
+
+### (b) Cache Response-Time Comparison (`GET /api/v1/doctors`)
+| Request # | `X-Cache: MISS` (ms) | `X-Cache: HIT` (ms) |
+|---|---|---|
+| 1 | 18.02 | 1.44 |
+| 2 | 2.75 | 0.83 |
+| 3 | 2.56 | 0.74 |
+| **Average** | **7.78 ms** | **1.00 ms** |
+
+**Interpretation:** Cache hits are ~7.8× faster on average than cache misses because `node-cache` serves the doctor list directly from in-process RAM instead of executing a MongoDB query and deserializing documents on every request.
+
+### (d) Scaling Analysis (3 Backend Instances Behind a Load Balancer)
+With 3 instances, process-local `node-cache` becomes inconsistent because `PATCH /doctors/:id` on one instance only invalidates that instance's memory, leaving the other two serving stale data; it should be replaced with a shared distributed cache like **Redis**. Similarly, an in-process `EventEmitter` only runs listeners inside the instance that handled the request (losing reminders if that instance crashes or restarts), so background jobs should be moved to a shared message broker/queue such as **BullMQ + Redis** or **RabbitMQ**. For the slot-clash check, two concurrent requests on different instances can both pass `findOne` before either writes, causing a double booking; this should be prevented with a **MongoDB partial unique compound index** (`{ doctorId: 1, date: 1, timeSlot: 1 }` where `status != 'cancelled'`) or a distributed lock. Moving cache, events, and concurrency guarantees out of process memory into shared external services keeps every API instance **stateless** and horizontally scalable.
+
+
