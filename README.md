@@ -39,3 +39,10 @@ npm run dev
 | After Lazy Loading | `272.85 kB` (`index-C-2Jea8d.js`) | `86.13 kB` | `0.63 kB` (`DoctorPanel-D9Qm2b8F.js`, gzip `0.35 kB`) |
 
 *(Note: `DoctorPanel` is split into its own chunk and only fetched over the network when `/doctor` is visited.)*
+
+---
+
+## Task 3: Richardson Maturity Model
+This API reaches **Level 2** of the Richardson Maturity Model.  
+It exposes resource-oriented URIs (`/api/v1/doctors`, `/api/v1/appointments`) and uses proper HTTP verbs (`GET`, `POST`, `PATCH`) with semantic HTTP status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `500`), without HATEOAS hypermedia links (Level 3).
+
