@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import NavBar from './components/NavBar';
 import ProtectedRoute from './components/ProtectedRoute';
+import AdminPanel from './pages/AdminPanel';
 import BookAppointmentPage from './pages/BookAppointmentPage';
 import LoginPage from './pages/LoginPage';
 import MyAppointmentsPage from './pages/MyAppointmentsPage';
@@ -37,6 +38,14 @@ export default function App() {
               element={
                 <ProtectedRoute requiredRole="doctor">
                   <DoctorPanel />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute requiredRole="admin">
+                  <AdminPanel />
                 </ProtectedRoute>
               }
             />

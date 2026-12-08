@@ -14,7 +14,9 @@ export default function NavBar() {
     ? '/'
     : role === 'doctor'
       ? '/doctor'
-      : '/my-appointments';
+      : role === 'admin'
+        ? '/admin'
+        : '/my-appointments';
 
   return (
     <nav className="navbar">
@@ -30,7 +32,7 @@ export default function NavBar() {
           </Link>
         ) : (
           <>
-            {role !== 'doctor' && (
+            {role === 'patient' && (
               <>
                 <Link to="/book" className="nav-link">
                   Book Appointment
@@ -43,6 +45,11 @@ export default function NavBar() {
             {role === 'doctor' && (
               <Link to="/doctor" className="nav-link">
                 Doctor Panel
+              </Link>
+            )}
+            {role === 'admin' && (
+              <Link to="/admin" className="nav-link">
+                Admin Panel
               </Link>
             )}
             <span className="nav-user">

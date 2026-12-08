@@ -53,7 +53,13 @@ export default function LoginPage() {
           token: data.token,
           role: data.user.role,
         });
-        navigate(data.user.role === 'doctor' ? '/doctor' : '/my-appointments');
+        navigate(
+          data.user.role === 'doctor'
+            ? '/doctor'
+            : data.user.role === 'admin'
+              ? '/admin'
+              : '/my-appointments'
+        );
       }
     } catch (err) {
       setError(err.message || 'Unable to connect to server');

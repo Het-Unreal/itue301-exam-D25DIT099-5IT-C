@@ -32,40 +32,33 @@ export default function DoctorPanel() {
   const navigate = useNavigate();
 
   const [appointments, setAppointments] = useState([]);
-  const [doctors, setDoctors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let ignore = false;
 
-    async function loadDoctorData() {
+    async function loadAppointments() {
       setLoading(true);
       setError('');
       try {
-        const [apptRes, docRes] = await Promise.all([
-          fetch(`${API_URL}/api/v1/appointments`, {
-            headers: { Authorization: `Bearer ${token}` },
-          }),
-          fetch(`${API_URL}/api/v1/doctors`),
-        ]);
+        const res = await fetch(`${API_URL}/api/v1/appointments`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
 
-        if (apptRes.status === 401) {
+        if (res.status === 401) {
           logout();
           navigate('/');
           return;
         }
 
-        if (!apptRes.ok || !docRes.ok) {
-          throw new Error('Failed to load doctor dashboard data');
+        if (!res.ok) {
+          throw new Error('Failed to load appointments queue');
         }
 
-        const apptData = await apptRes.json();
-        const docData = await docRes.json();
-
+        const data = await res.json();
         if (!ignore) {
-          setAppointments(apptData.appointments || []);
-          setDoctors(docData.doctors || []);
+          setAppointments(data.appointments || []);
         }
       } catch (err) {
         if (!ignore) {
@@ -76,7 +69,7 @@ export default function DoctorPanel() {
       }
     }
 
-    loadDoctorData();
+    loadAppointments();
     return () => {
       ignore = true;
     };
@@ -117,41 +110,13 @@ export default function DoctorPanel() {
     }
   };
 
-  const handleToggleAvailability = async (doctorId) => {
-    try {
-      const res = await fetch(`${API_URL}/api/v1/doctors/${doctorId}`, {
-        method: 'PATCH',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (res.status === 401) {
-        logout();
-        navigate('/');
-        return;
-      }
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.message || 'Failed to toggle availability');
-      }
-
-      setDoctors((prev) =>
-        prev.map((d) => (d._id === doctorId ? data.doctor : d))
-      );
-    } catch (err) {
-      alert(err.message || 'Could not toggle availability');
-    }
-  };
-
   return (
     <div className="page-container">
-      <div className="card" style={{ marginBottom: '1.5rem' }}>
+      <div className="card">
         <h1>Doctor Panel</h1>
         <p className="subtitle">
           Manage booked appointments (booked → checked-in → in-consultation →
-          completed) and toggle doctor availability.
+          completed).
         </p>
 
         {error && <div className="alert alert-error">{error}</div>}
@@ -211,7 +176,11 @@ export default function DoctorPanel() {
                           <button
                             type="button"
                             className="btn-primary"
-                            style={{ width: '100%', padding: '0.45rem 0.8rem', fontSize: '0.9rem' }}
+                            style={{
+                              width: '100%',
+                              padding: '0.45rem 0.8rem',
+                              fontSize: '0.9rem',
+                            }}
                             onClick={() =>
                               handleAdvanceStatus(appt._id, nextStatus)
                             }
@@ -228,43 +197,6 @@ export default function DoctorPanel() {
           </>
         )}
       </div>
-
-      {!loading && doctors.length > 0 && (
-        <div className="card">
-          <h2 style={{ fontSize: '1.15rem', marginTop: 0 }}>
-            Doctor Availability
-          </h2>
-          <div className="appointments-grid">
-            {doctors.map((doc) => (
-              <div key={doc._id} className="appointment-card">
-                <div className="card-body">
-                  <h3 className="doctor-name">{doc.name}</h3>
-                  <p>
-                    <strong>Specialization:</strong> {doc.specialization}
-                  </p>
-                  <p>
-                    <strong>Fee:</strong> ₹{doc.consultationFee}
-                  </p>
-                  <p>
-                    <strong>Status:</strong>{' '}
-                    {doc.isAvailable ? 'Available' : 'Unavailable'}
-                  </p>
-                </div>
-                <div className="card-footer">
-                  <button
-                    type="button"
-                    className={doc.isAvailable ? 'btn-cancel' : 'btn-primary'}
-                    style={{ width: '100%', padding: '0.45rem 0.8rem', fontSize: '0.9rem' }}
-                    onClick={() => handleToggleAvailability(doc._id)}
-                  >
-                    {doc.isAvailable ? 'Mark Unavailable' : 'Mark Available'}
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

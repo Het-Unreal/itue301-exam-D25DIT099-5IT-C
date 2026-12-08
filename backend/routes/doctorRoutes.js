@@ -31,8 +31,33 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-// PATCH /api/v1/doctors/:id (Doctor only: toggle isAvailable & invalidate cache)
-router.patch('/:id', authGuard, authorize('doctor'), async (req, res, next) => {
+// POST /api/v1/doctors (Admin only: add a new doctor & invalidate cache)
+router.post('/', authGuard, authorize('admin'), async (req, res, next) => {
+  try {
+    const { name, specialization, consultationFee, isAvailable } =
+      req.body || {};
+    const doctor = await Doctor.create({
+      name,
+      specialization,
+      consultationFee,
+      isAvailable: isAvailable !== undefined ? isAvailable : true,
+    });
+    cache.del(DOCTORS_CACHE_KEY);
+    return res.status(201).json({
+      success: true,
+      doctor,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// PATCH /api/v1/doctors/:id (Doctor or Admin: toggle isAvailable & invalidate cache)
+router.patch(
+  '/:id',
+  authGuard,
+  authorize('doctor', 'admin'),
+  async (req, res, next) => {
   try {
     const doctor = await Doctor.findById(req.params.id);
     if (!doctor) {

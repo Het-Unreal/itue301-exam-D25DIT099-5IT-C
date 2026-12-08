@@ -36,7 +36,7 @@ npm run dev
 | Build Stage | Main JS Bundle | Main JS (Gzip) | Separate `DoctorPanel` Chunk |
 |---|---|---|---|
 | Before Lazy Loading | `271.49 kB` (`index-D9IKaK-I.js`) | `85.53 kB` | None (bundled into main) |
-| After Lazy Loading | `272.95 kB` (`index-BkLsIM7M.js`) | `86.15 kB` | `5.08 kB` (`DoctorPanel-DZLbCpqN.js`, gzip `1.77 kB`) |
+| After Lazy Loading | `276.91 kB` (`index-CgaTCj4D.js`) | `86.76 kB` | `3.57 kB` (`DoctorPanel-Da_P6SWQ.js`, gzip `1.49 kB`) |
 
 *(Note: `DoctorPanel` is split into its own chunk and only fetched over the network when `/doctor` is visited.)*
 
