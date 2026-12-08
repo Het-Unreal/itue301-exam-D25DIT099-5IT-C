@@ -28,4 +28,14 @@ npm install
 npm run dev
 ```
 
-*(Measurement tables and scaling analysis for Tasks 2, 3, and 5 will be added as each task is completed.)*
+---
+
+## Task 2: Lazy Loading & Bundle Size Comparison
+`DoctorPanel` is lazy-loaded using `React.lazy` and `Suspense` (`Loading doctor tools…`).
+
+| Build Stage | Main JS Bundle | Main JS (Gzip) | Separate `DoctorPanel` Chunk |
+|---|---|---|---|
+| Before Lazy Loading | `271.49 kB` (`index-D9IKaK-I.js`) | `85.53 kB` | None (bundled into main) |
+| After Lazy Loading | `272.85 kB` (`index-C-2Jea8d.js`) | `86.13 kB` | `0.63 kB` (`DoctorPanel-D9Qm2b8F.js`, gzip `0.35 kB`) |
+
+*(Note: `DoctorPanel` is split into its own chunk and only fetched over the network when `/doctor` is visited.)*
